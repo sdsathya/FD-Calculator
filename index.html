@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FD Calculator</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <main>
+        <header>
+            <div id="fd-header">
+                <h1>Fixed Deposite <span>Calculator</span></h1>
+                <h5>Calculator your FD maturity and plan your future</h5>
+                <h6><i class="bi bi-shield-check"></i>&nbsp;&nbsp;<span>Secure &#8226; Accurate &#8226; Reliable</span>
+                </h6> <img src="./assets/images/bg-img.png" alt="">
+            </div>
+        </header>
+        <form action="" id="fd-form" novalidate>
+            <fieldset>
+                <div id="form-title">
+                    <div id="img-box"> </div> <img src="./assets/images/inputdetails.png" alt=""> <span>Input Details</span>
+                </div> 
+                <label for="da-input" id="form-da">
+                    <span>Deposite Amount (Principle)</span>
+                    <span class="field-limit-hint">₹5,000 – ₹2.99 Cr</span>
+                </label>
+                <div id="rupee-icon"> 
+                    <span>&#8377;</span> 
+                </div> 
+                <input type="text" inputmode="numeric" id="da-input" placeholder="e.g. 1,00,000" autocomplete="off"> 
+                <div id="da-error" class="field-error" role="alert" aria-live="polite"></div>
+
+                <label for="ir-input" id="form-ir">
+                    <span>Interest Rate (% per annum)</span>
+                    <span class="field-limit-hint">2.50% – 15.00%</span>
+                </label>
+                <div id="per-icon"> 
+                    <span>&#37;</span> 
+                </div> 
+                <input type="text" inputmode="decimal" id="ir-input" placeholder="e.g. 6.85" autocomplete="off"> 
+                <div id="ir-error" class="field-error" role="alert" aria-live="polite"></div>
+
+                <label for="tnr-input" id="form-tnr">
+                    <span>Tenure</span>
+                    <span class="field-limit-hint" id="tnr-limit-hint">7 days – 10 yrs</span>
+                </label>
+                <div id="tenure-icon"> 
+                    <span><i class="fa-solid fa-calendar-day"></i></span>
+                </div> 
+                <input type="text" inputmode="numeric" id="tnr-input" placeholder="Select unit first" autocomplete="off">
+                <div id="tnr-error" class="field-error" role="alert" aria-live="polite"></div>
+
+                <button id="cal" type="button" onclick="FD_Calculator()"><i class="bi bi-calculator"></i>Calculator</button>
+                <button id="reset" type="reset"><i class="bi bi-arrow-clockwise"></i></i>Reset</button>
+                <div id="tip">
+                    <i class="bi bi-lightbulb"></i>
+                    <span>Tip:</span>
+                    <span id="hint">Higher interest rate and longer tenures <br>can help you earn better returns.</span>
+
+                </div>
+            </fieldset>
+        </form>
+        <div name="time-period" id="time-period"> <span id="tps">Select Peroids <span>&#8964;</span></span> </div>
+        <div id="tp"> <span id="tp-year" onclick="year_selector()">Year</span><br>
+            <div id="yhr"></div> <span id="tp-month" onclick="month_selector()">Month</span><br>
+            <div id="mhr"></div> <span id="tp-days" onclick="days_selector()">Days</span>
+        </div>
+        <div id="maturity-summary">
+            <div id="ms-title">
+                </h6> <img src="./assets/images/ms-icon2.png" alt="">
+                <span>Maturity Summary</span>
+            </div>
+
+            <div id="ms-report">
+                <span id="ma">Maturity Amount</span>
+                <div id="ma-value">
+                    <i class="bi bi-currency-rupee"></i>
+                    <span id="maturity-amount">00000000</span>
+                    <img src="./assets/images/ma-icon2.png" id="ma-icon" alt="">
+                </div>
+                <div id="ms-vl"></div>
+                <span id="te">Total Interest Earned</span>
+                <div id="te-value">
+                    <i class="bi bi-currency-rupee"></i>
+                    <span id="interest_earned">00000000</span>
+                    <img src="./assets/images/ma-icon2.png" id="ma-icon" alt="">
+                </div>
+            </div>
+
+        </div>
+
+        <div id="chart-container">
+            <h3>Investment Breakdown</h3>
+            <canvas id="fdChart"></canvas>
+        </div>
+
+        <section id="growth-panel" aria-label="FD growth projection">
+            <div class="growth-topline">
+                <div>
+                    <div class="growth-kicker"><span class="growth-live-dot"></span> INVESTMENT INSIGHTS</div>
+                    <h3>Growth Projection</h3>
+                    <p id="growth-subtitle">Enter deposit, rate &amp; tenure to view projection</p>
+                </div>
+                <div id="growth-actions">
+                    <button class="report-btn share-action" id="share-report" type="button">
+                        <i class="bi bi-share"></i><span>Share</span>
+                    </button>
+                    <button class="report-btn download-action" id="download-report" type="button">
+                        <i class="bi bi-file-earmark-pdf"></i><span>Download PDF</span>
+                    </button>
+                </div>
+            </div>
+            <div class="growth-stat-row">
+                <div class="growth-stat">
+                    <span class="stat-label">Starting deposit</span>
+                    <strong id="growth-principal">INR 0</strong>
+                </div>
+                <div class="growth-stat">
+                    <span class="stat-label">Projected interest</span>
+                    <strong id="growth-interest">INR 0</strong>
+                </div>
+                <div class="growth-stat maturity-stat">
+                    <span class="stat-label">Maturity value</span>
+                    <strong id="growth-maturity">INR 0</strong>
+                </div>
+            </div>
+            <div class="growth-chart-heading">
+                <div>
+                    <strong>Balance over time</strong>
+                    <span id="growth-range-label">Enter deposit, rate &amp; tenure to view projection</span>
+                </div>
+                <span class="growth-chart-tag" id="growth-unit-tag">SELECT PERIOD</span>
+            </div>
+            <div id="growth-chart-wrap"><canvas id="growthChart"></canvas></div>
+            <div class="growth-footnote"><i class="bi bi-info-circle"></i> Projection is illustrative and assumes quarterly compounding at a constant rate.</div>
+        </section>
+        
+    </main>
+<script src="js/config.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/calculator.js"></script>
+</body>
+</html>
