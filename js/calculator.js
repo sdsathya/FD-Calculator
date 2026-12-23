@@ -1,3 +1,20 @@
+const timePeriodBox = document.getElementById("time-period");
+const tpMenu = document.getElementById("tp");
+
+if (timePeriodBox && tpMenu) {
+    timePeriodBox.addEventListener("click", (e) => {
+        if (window.innerWidth <= 768) {
+            e.stopPropagation();
+            tpMenu.classList.toggle("is-open");
+        }
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!tpMenu.contains(e.target) && !timePeriodBox.contains(e.target)) {
+            tpMenu.classList.remove("is-open");
+        }
+    });
+}
     // Initialize an empty Growth Projection until the user enters valid values.
     window.addEventListener("load", renderGrowthChart);
 
@@ -22,6 +39,7 @@
             renderGrowthChart();
         }, 0);
     });
+
 
     function FD_Calculator() {
     if (!validateFormInputs()) {
